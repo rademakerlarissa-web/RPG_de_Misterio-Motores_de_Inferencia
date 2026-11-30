@@ -5,7 +5,7 @@ Trabalho final de **Lógica para Computação**
 
 Professora: **Wilcilene Maria Kowal**
 
-Estudantes: **Larissa Gabriel** e **Isabel Shiffler**.
+Estudantes: **Larissa Gabriel** e **Isabel  Schifler**.
 
 Enunciado: https://wilcilene.github.io/estudos/disciplinas/logica-para-computacao/2027/trabalho-final.html
 
