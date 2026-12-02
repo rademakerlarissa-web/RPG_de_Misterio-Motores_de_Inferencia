@@ -13,6 +13,7 @@ CMDS = [
     ["--entrada", "casos/inconsistente.json", "--pergunta", "quem-levou"],
     ["--entrada", "casos/mais-de-um-suspeito.json", "--pergunta", "quem-levou"],
     ["--entrada", "casos/oficial.json", "--pergunta", "depoimentos-decisivos"],
+    ["--entrada", "casos/oficial.json", "--pergunta", "sat-formula", "--pessoa", "guarda", "--formula", "x(galeria,20) -> x(hall,22)"],
 ]
 saidas = []
 for c in CMDS:

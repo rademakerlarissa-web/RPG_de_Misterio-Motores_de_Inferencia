@@ -236,5 +236,5 @@
     if (cod.solver(itens).resolverEDesfazer()[0]) return { refutado: false, nucleo: [] };
     return { refutado: true, nucleo: nucleoMinimo(cod, itens, [chave]) };
   }
-  Object.assign(M, { SAT: { Solver, Codificacao, distancias, horizonte, consistencia, consequencia, minutosPossiveis, intervalos, contarPadroes, depoimentoRefutadoSat } });
+  Object.assign(M, { SAT: { Solver, Codificacao, distancias, horizonte, consistencia, consequencia, minutosPossiveis, intervalos, contarPadroes, depoimentoRefutadoSat, trajetoria } });
 })(typeof window !== "undefined" ? window : globalThis);

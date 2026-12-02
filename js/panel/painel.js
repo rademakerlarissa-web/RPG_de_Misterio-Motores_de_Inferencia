@@ -32,33 +32,28 @@
     return el("section", { class: "bloco " + (extra || "") }, el("h4", { text: titulo }), conteudo);
   }
 
-  function arvoreNo(n, nivel, modo) {
+  function arvoreNo(n, nivel) {
     var rotulo = { regra: "regra", fato: "fato", "embutido": "conta" }[n.tipo] || n.tipo;
     var cab = el("div", { class: "no-cab" }, el("code", { html: realce(n.objetivo) }), el("span", { class: "no-tipo " + n.tipo, text: rotulo }));
     var det = el("div", { class: "no-det" });
-    if (modo === "tecnico") {
-      if (n.tipo === "regra") det.appendChild(el("code", { class: "no-regra", text: n.regra }));
-      if (n.tipo === "embutido") det.appendChild(el("span", { text: n.regra.replace("embutido: ", "") }));
-      var u = Object.keys(n.unificador || {}).map(function (k) { return k + "/" + n.unificador[k]; }).join(", ");
-      if (u) det.appendChild(el("span", { class: "no-uni", text: "θ = { " + u + " }" }));
-    } else if (n.tipo === "regra") {
-      det.appendChild(el("span", { text: "Resolvido por uma regra: precisa provar as condições abaixo." }));
-    }
+    if (n.tipo === "regra") det.appendChild(el("code", { class: "no-regra", text: n.regra }));
+    if (n.tipo === "embutido") det.appendChild(el("span", { text: n.regra.replace("embutido: ", "") }));
+    var u = Object.keys(n.unificador || {}).map(function (k) { return k + "/" + n.unificador[k]; }).join(", ");
+    if (u) det.appendChild(el("span", { class: "no-uni", text: "θ = { " + u + " }" }));
     if (!n.filhos.length) return el("li", { role: "treeitem" }, cab, det.childNodes.length ? det : null);
     var d = el("details", { open: nivel < 2 }, el("summary", null, cab), det.childNodes.length ? det : null,
-      el("ul", { role: "group" }, n.filhos.map(function (f) { return arvoreNo(f, nivel + 1, modo); })));
+      el("ul", { role: "group" }, n.filhos.map(function (f) { return arvoreNo(f, nivel + 1); })));
     return el("li", { role: "treeitem" }, d);
   }
 
-  GE.arvoreProva = function (nos, modo) { return el("ul", { class: "arvore", role: "tree" }, nos.map(function (n) { return arvoreNo(n, 0, modo || GE.estado.modo); })); };
+  GE.arvoreProva = function (nos) { return el("ul", { class: "arvore", role: "tree" }, nos.map(function (n) { return arvoreNo(n, 0); })); };
 
   function raciocinio(ev) {
-    var r = ev.raciocinio, modo = GE.estado.modo, w = el("div", { class: "raciocinio" });
+    var r = ev.raciocinio, w = el("div", { class: "raciocinio" });
     if (!r) return w;
     if (r.aviso) w.appendChild(el("p", { class: "nota-origem", text: r.aviso }));
     if (r.tipo === "passos") {
-      var lista = r[modo] || r.aprendiz;
-      w.appendChild(el("ol", { class: "passos" }, lista.map(function (p) {
+      w.appendChild(el("ol", { class: "passos" }, r.passos.map(function (p) {
         return el("li", null, el("div", null, el("b", { text: p.t }), p.d ? el("span", { text: p.d }) : null, p.codigo ? GE.blocoCodigo(null, p.codigo) : null));
       })));
     } else if (r.tipo === "grafo") {
@@ -70,15 +65,14 @@
     } else if (r.tipo === "arvore") {
       w.appendChild(el("dl", { class: "campos" }, r.campos.map(function (c) { return el("div", null, el("dt", { text: c[0] }), el("dd", { text: c[1] })); })));
       w.appendChild(el("h5", { class: "arvore-tit", text: "Árvore de prova" }));
-      w.appendChild(el("ul", { class: "arvore", role: "tree" }, r.arvore.map(function (n) { return arvoreNo(n, 0, modo); })));
+      w.appendChild(el("ul", { class: "arvore", role: "tree" }, r.arvore.map(function (n) { return arvoreNo(n, 0); })));
     } else if (r.tipo === "campos") {
       w.appendChild(el("dl", { class: "campos" }, r.campos.map(function (c) { return el("div", null, el("dt", { text: c[0] }), el("dd", { text: c[1] })); })));
     }
     return w;
   }
 
-  function desenhar(ev, novo) {
-    var modo = GE.estado.modo;
+  function desenhar(ev, novo, fato) {
     GE.limpar(areaEvento);
     if (!ev) {
       var g = GE.sprite("estrela", "sentada");
@@ -93,11 +87,11 @@
     areaEvento.appendChild(el("div", { class: "painel-origem" }, selo(ev.origem), el("span", { text: "Conceito " + ev.ordem + " de " + GE.EVENTOS.length }),
       ev.origem === "motor" ? null : el("span", { text: o[2] })));
     areaEvento.appendChild(el("section", { class: "bloco destaque" + cl },
-      el("h4", { text: "Conceito atual" }), el("div", { class: "conceito-nome", text: ev.conceito }), el("p", { text: ev.acao })));
-    areaEvento.appendChild(el("div", { class: cl }, bloco("O que acabou de acontecer?", el("p", { text: ev[modo].aconteceu }))));
-    areaEvento.appendChild(el("div", { class: cl }, bloco("Relação com a disciplina", el("p", { text: ev[modo].relacao }))));
+      el("h4", { text: "Conceito atual" }), el("div", { class: "conceito-nome", text: ev.conceito }), el("p", { text: fato ? fato.acao : ev.acao })));
+    areaEvento.appendChild(el("div", { class: cl }, bloco("O que acabou de acontecer?", el("p", { text: fato ? fato.aconteceu : ev.texto.aconteceu }))));
+    areaEvento.appendChild(el("div", { class: cl }, bloco("Relação com a disciplina", el("p", { text: ev.texto.relacao }))));
 
-    var formais = (ev.formal || []).filter(function (f) { return modo === "tecnico" || !f.soTecnico; });
+    var formais = fato ? fato.formal : (ev.formal || []);
     if (formais.length) {
       var cx = el("div");
       formais.forEach(function (f) { cx.appendChild(GE.blocoCodigo(f.rotulo, f.codigo, f.nota)); });
@@ -115,15 +109,15 @@
         btn.setAttribute("aria-expanded", String(raciocinioAberto));
         corpoR.hidden = !raciocinioAberto; GE.limpar(corpoR);
         if (raciocinioAberto) corpoR.appendChild(raciocinio(ev));
-      } }, el("span", { text: "Ver raciocínio completo" }), el("span", { class: "seta" }));
-    areaEvento.appendChild(el("div", { class: cl }, btn, corpoR));
-    ariaLive.textContent = "Novo conceito: " + ev.conceito + ". " + ev.acao;
+      } }, el("span", { text: fato && fato.exemplo ? "Ver raciocínio completo (exemplo do guarda)" : "Ver raciocínio completo" }), el("span", { class: "seta" }));
+    if (ev.raciocinio) areaEvento.appendChild(el("div", { class: cl }, btn, corpoR));
+    ariaLive.textContent = "Conceito: " + ev.conceito + ". " + (fato ? fato.acao : ev.acao);
   }
 
-  function mostrar(id, novo) {
+  function mostrar(id, novo, fato) {
     var ev = id ? GE.motor.obter(id) : null;
     GE.estado.atual = id || null; GE.salvar();
-    desenhar(ev, novo);
+    desenhar(ev, novo, fato || null);
     desenharHistorico();
     if (novo && corpo) corpo.scrollTop = 0;
   }
@@ -139,7 +133,7 @@
       }))
       : el("p", { text: "Ainda vazio. Cada conceito novo entra aqui uma única vez, então andar pelo museu não enche a lista." })));
     var d = el("details", { class: "bloco" }, el("summary", { style: { cursor: "pointer", fontWeight: "800", color: "var(--vinho)", minHeight: "32px" }, text: "Abrir um conceito sem jogar" }),
-      el("p", { class: "legenda-previa", style: { marginTop: "8px" }, text: "Abre qualquer um dos 8 conceitos sem precisar jogar. Os resultados mostrados são calculados pelo motor." }),
+      el("p", { class: "legenda-previa", style: { marginTop: "8px" }, text: "Abre qualquer um dos " + GE.EVENTOS.length + " conceitos sem precisar jogar. Os resultados mostrados são calculados pelo motor." }),
       el("div", { class: "historico" }, GE.EVENTOS.map(function (ev) {
         return el("button", { class: "chip", type: "button", onclick: function () { GE.disparar(ev.id); }, title: ev.acao }, el("span", { class: "ordem", text: ev.ordem }), ev.conceito);
       })),
@@ -147,30 +141,19 @@
     areaHist.appendChild(d);
   }
 
-  function aplicarModo() {
-    [].forEach.call(host.querySelectorAll(".modo button"), function (b) { b.setAttribute("aria-checked", String(b.dataset.modo === GE.estado.modo)); b.tabIndex = b.dataset.modo === GE.estado.modo ? 0 : -1; });
-    desenhar(GE.estado.atual ? GE.motor.obter(GE.estado.atual) : null, false);
-  }
-
   GE.painel = {
     iniciar: function (alvo) {
       host = alvo; GE.limpar(host);
       ariaLive = el("div", { class: "so-leitor", "aria-live": "polite" });
-      var modo = el("div", { class: "modo", role: "radiogroup", "aria-label": "Nível de explicação" },
-        ["aprendiz", "tecnico"].map(function (m) {
-          return el("button", { type: "button", role: "radio", "data-modo": m, "aria-checked": "false", text: m === "aprendiz" ? "Aprendiz" : "Técnico",
-            onclick: function () { GE.estado.modo = m; GE.salvar(); aplicarModo(); },
-            onkeydown: function (e) { if (/Arrow/.test(e.key)) { e.preventDefault(); GE.estado.modo = GE.estado.modo === "aprendiz" ? "tecnico" : "aprendiz"; GE.salvar(); aplicarModo(); host.querySelector('.modo button[aria-checked="true"]').focus(); } } });
-        }));
       areaEvento = el("div", { style: { display: "grid", gap: "12px" } });
       areaHist = el("div", { style: { display: "grid", gap: "12px" } });
       corpo = el("div", { class: "painel-corpo", tabindex: "-1" }, areaEvento, areaHist);
-      host.appendChild(el("div", { class: "painel-cab" }, el("div", null, el("h3", { text: "Lógica em Ação" }), el("div", { class: "sub", text: "A lógica por trás de cada passo" })), modo));
+      host.appendChild(el("div", { class: "painel-cab" }, el("div", null, el("h3", { text: "Lógica em Ação" }), el("div", { class: "sub", text: "A lógica por trás de cada passo" }))));
       host.appendChild(corpo); host.appendChild(ariaLive);
       desenharHistorico();
-      aplicarModo();
+      desenhar(GE.estado.atual ? GE.motor.obter(GE.estado.atual) : null, false);
       GE.bus.on("reiniciar", function () { mostrar(null, false); });
-      GE.bus.on("evento", function (d) { mostrar(d.ev.id, d.novo); });
+      GE.bus.on("evento", function (d) { mostrar(d.ev.id, d.novo || !!d.fato, d.fato); });
     }
   };
 })();

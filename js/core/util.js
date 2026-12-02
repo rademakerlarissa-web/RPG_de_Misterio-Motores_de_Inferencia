@@ -52,8 +52,7 @@
   };
   GE.guardar = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } };
 
-  GE.estado = Object.assign({ modo: "aprendiz", reduzir: false, historico: [], atual: null }, GE.ler("ge-estado-v1", {}));
-  if (GE.estado.modo !== "aprendiz" && GE.estado.modo !== "tecnico") GE.estado.modo = "aprendiz";
+  GE.estado = Object.assign({ reduzir: false, historico: [], atual: null, jogador: "" }, GE.ler("ge-estado-v1", {}));
   GE.estado.feitos = GE.estado.feitos || {};
   GE.estado.diario = Object.assign({ pistas: [], depoimentos: [], registros: [] }, GE.estado.diario || {});
   GE.salvar = function () { GE.guardar("ge-estado-v1", GE.estado); };

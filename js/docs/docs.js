@@ -24,7 +24,7 @@
     w.appendChild(el("p", { class: "nota-origem", text: r.inferencias + (r.inferencias === 1 ? " inferência" : " inferências") + " · " + r.solucoes.length + (r.solucoes.length === 1 ? " resposta" : " respostas") + (r.limite_atingido ? " · limite de profundidade atingido em algum ramo" : "") }));
     if (r.provas.length) {
       var d = el("details", { class: "bloco" }, el("summary", { style: { cursor: "pointer", fontWeight: "800", color: "var(--vinho)" }, text: "Ver a prova da primeira resposta" }));
-      d.appendChild(GE.arvoreProva(r.provas[0], GE.estado.modo));
+      d.appendChild(GE.arvoreProva(r.provas[0]));
       w.appendChild(d);
     }
     return w;
@@ -55,7 +55,7 @@
       [].forEach.call(trilha.querySelectorAll("button"), function (b, j) { b.setAttribute("aria-selected", String(i === j)); });
       GE.limpar(detalhe);
       detalhe.appendChild(el("div", { class: "fluxo-tit" }, GE.avatar("moraes", "g", "pensando"), el("h3", { text: i + 1 + ". " + f.nome })));
-      detalhe.appendChild(el("div", { class: "duas" }, el("div", null, el("h4", { text: "Aprendiz" }), el("p", { text: f.aprendiz })), el("div", null, el("h4", { text: "Técnico" }), el("p", { text: f.tecnico }))));
+      detalhe.appendChild(el("p", { text: f.texto }));
       detalhe.appendChild(el("p", { style: { marginTop: "12px" } }, el("b", { text: "No jogo: " }), f.jogo, "  ", el("span", { class: "selo planejado", text: "Módulo " + f.modulo })));
       posiciona();
     }
@@ -348,7 +348,7 @@
       el("article", { class: "cartao-papel papel" }, el("h3", { text: "Sobre o trabalho" }),
         el("ul", null,
           el("li", { text: "Lógica para Computação, IFC São Bento do Sul. Profa. Wilcilene Kowal." }),
-          el("li", { text: "Estudantes: Larissa Gabriel e Isabel Shiffler." }),
+          el("li", { text: "Estudantes: Larissa Gabriel e Isabel Schifler." }),
           el("li", { text: "Contexto 2: a linha do tempo do museu. Motor de inferência em Python (SLD com unificação e SAT com DPLL), com linha de comando e testes. O site roda um port em JavaScript do mesmo motor." }),
           el("li", null, el("a", { href: GE.ENUNCIADO_URL, target: "_blank", rel: "noopener", text: "Enunciado oficial do trabalho" })))),
       el("article", { class: "cartao-papel papel" }, el("h3", { text: "Decisões de projeto" }),

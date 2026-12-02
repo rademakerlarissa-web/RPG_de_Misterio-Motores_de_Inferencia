@@ -23,6 +23,19 @@ def resumo_python(dados):
     out["decisivos"] = c.depoimentos_decisivos()
     out["sozinha"] = c.saiu_sozinha()
     out["prova"] = c.prova("suspeito(P)")
+    out["formulas"] = {}
+    salas, _ = SAT.distancias(dados)
+    A, B, S1, S2 = dados["janela"][0], dados["janela"][1], salas[0], salas[-1]
+    FS = [f"x({S1},{A}) -> x({S2},{B})", f"(x({S1},{A}) & x({S2},{B})) | !x({S1},{B})",
+          f"x({S1},{A}) <-> x({S2},{A})", f"!(x({S1},{A}) | x({S2},{B}))"]
+    for p in pessoas_do(dados):
+        for f in FS:
+            for dep in (False, True):
+                try:
+                    r = SAT.formula(dados, p, f, dep)
+                except ValueError:
+                    r = {"erro": True}
+                out["formulas"][f"{p}|{f}|{str(dep).lower()}"] = r
     return json.loads(json.dumps(out, default=list))
 
 

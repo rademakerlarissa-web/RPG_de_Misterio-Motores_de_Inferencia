@@ -13,24 +13,19 @@ GE.ENUNCIADO_URL = "https://wilcilene.github.io/estudos/disciplinas/logica-para-
 /* ---------- fluxo geral (seção "Como funciona") ---------- */
 GE.FLUXO = [
   { id: "fatos", nome: "Fatos", sub: "o que se sabe", modulo: "M2",
-    aprendiz: "Fatos são informações tratadas como verdadeiras: onde cada pessoa foi vista, quanto tempo leva cada corredor e o que cada pessoa disse.",
-    tecnico: "Cláusulas unitárias geradas a partir do JSON de entrada: registro/3, corredor/3 e depoimento/4.",
+    texto: "Fatos são informações tratadas como verdadeiras: onde cada pessoa foi vista, quanto tempo leva cada corredor e o que cada pessoa disse. No motor, são cláusulas unitárias geradas a partir do JSON de entrada: registro/3, corredor/3 e depoimento/4.",
     jogo: "Cada registro e cada depoimento que você encontra." },
   { id: "regras", nome: "Regras", sub: "como se raciocina", modulo: "M1 e M2",
-    aprendiz: "Regras dizem como combinar fatos para chegar a conclusões. Elas são escritas uma vez e valem para qualquer caso.",
-    tecnico: "Cláusulas de Horn com variáveis quantificadas universalmente, comparações aritméticas como predicados embutidos e negação por falha onde for preciso.",
+    texto: "Regras dizem como combinar fatos para chegar a conclusões; são escritas uma vez e valem para qualquer caso. No motor, são cláusulas de Horn com variáveis, comparações aritméticas como predicados embutidos e negação por falha onde for preciso.",
     jogo: "A regra que diz que um registro em outra sala contradiz um depoimento." },
   { id: "inferencia", nome: "Inferência", sub: "o motor trabalha", modulo: "M3",
-    aprendiz: "O motor procura quais fatos e regras se encaixam para responder à pergunta.",
-    tecnico: "Resolução SLD com unificação e verificação de ocorrência, em encadeamento para trás a partir do objetivo.",
+    texto: "O motor procura quais fatos e regras se encaixam para responder à pergunta. É a resolução SLD, com unificação e verificação de ocorrência, em encadeamento para trás a partir do objetivo.",
     jogo: "Quando você pede uma dedução no quadro." },
   { id: "prova", nome: "Prova", sub: "por que a resposta vale", modulo: "M2, M3 e M5",
-    aprendiz: "A prova registra cada passo. Assim a resposta pode ser conferida, em vez de aceita por confiança.",
-    tecnico: "Árvore de prova devolvida pelo meta-interpretador, com a regra e a substituição de cada nó.",
+    texto: "A prova registra cada passo, então a resposta pode ser conferida em vez de aceita por confiança. É a árvore devolvida pelo meta-interpretador, com a regra e a substituição de cada nó.",
     jogo: "O botão \"Ver raciocínio completo\"." },
   { id: "conclusao", nome: "Conclusão", sub: "o que se pode afirmar", modulo: "M4",
-    aprendiz: "A conclusão é aquilo que decorre das premissas, e só isso. Ser suspeito não é o mesmo que ser culpado.",
-    tecnico: "Consequência lógica por refutação, negação por falha sob mundo fechado e checagem de consistência e contagem de modelos via SAT.",
+    texto: "A conclusão é aquilo que decorre das premissas, e só isso: ser suspeito não é o mesmo que ser culpado. O motor a obtém por refutação, com negação por falha sob mundo fechado, e confere consistência e contagem de modelos via SAT.",
     jogo: "A cena final no hall." }
 ];
 
@@ -70,7 +65,7 @@ GE.CLAUSULA_REFUTADO = "refutado(P,S,D,A) ∨ ¬depoimento(P,S,D,A) ∨ ¬regist
 GE.PIPELINE_SAT = [
   { nome: "Regras + entrada", d: "As regras gerais e os fatos do caso são o ponto de partida." },
   { nome: "Grounding", d: "As regras são instanciadas para o domínio finito do caso: uma variável x(pessoa, sala, minuto) para cada pessoa, sala (mais a sala fictícia 'transito') e minuto do horizonte." },
-  { nome: "FNC", d: "As restrições já saem como cláusulas: pelo menos uma sala por minuto, no máximo uma, tempo de deslocamento e um registro por cláusula unitária. Não foi preciso Tseitin, porque não há fórmulas aninhadas para achatar." },
+  { nome: "FNC", d: "As restrições já saem como cláusulas: pelo menos uma sala por minuto, no máximo uma, tempo de deslocamento e um registro por cláusula unitária. Fórmulas aninhadas (com ∧, ∨, →, ↔) entram pela transformação de Tseitin: cada subfórmula ganha uma variável auxiliar g com g ↔ operador(filhos), o que mantém a FNC linear e preserva o número de modelos." },
   { nome: "DIMACS", d: "Formato de texto padrão: uma cláusula por linha, com literais numerados e terminada em 0. O motor exporta o do caso com comentários dizendo o que cada variável significa." },
   { nome: "DPLL", d: "Escolhe uma variável, propaga as cláusulas unitárias e volta atrás quando encontra um conflito." },
   { nome: "Resultado", d: "Satisfatível (com um modelo) ou insatisfatível (com um núcleo mínimo que explica o conflito). Com ele se responde: a entrada é consistente? Esta conclusão é consequência? Quantos padrões de presença existem?" }
@@ -79,7 +74,7 @@ GE.PIPELINE_SAT = [
 /* ---------- M5: fluxo Jogador → ... → Explicação ---------- */
 GE.FLUXO_M5 = [
   { nome: "Jogador", d: "Faz uma ação: examina um registro, confronta Barros, pede uma prova." },
-  { nome: "Interface", d: "Traduz a ação em uma consulta no formato do motor e escolhe o nível de explicação (Aprendiz ou Técnico)." },
+  { nome: "Interface", d: "Traduz a ação em uma consulta no formato do motor e mostra a explicação no painel." },
   { nome: "Adaptador", d: "js/engine/adaptador.js é o único ponto de contato entre a página e o motor. Como o site é estático, o motor roda no próprio navegador, em JavaScript." },
   { nome: "Motor", d: "O motor SLD responde às consultas e o DPLL entra nas perguntas de consistência e consequência. A versão em Python é a canônica; a de JavaScript é conferida contra ela por testes." },
   { nome: "Prova", d: "A resposta volta com a árvore de prova, as regras usadas e as substituições." },
@@ -100,6 +95,7 @@ GE.TESTES = [
   { grupo: "Motor", nome: "Equivalência entre Python e JavaScript", teste: "test_js_igual_ao_python", esperado: "O motor do site dá exatamente as mesmas respostas que o Python." },
   { grupo: "Motor", nome: "SLD: unificação, occurs-check e laços", teste: "test_verificacao_de_ocorrencia", esperado: "Casos que exercitam cada mecanismo." },
   { grupo: "Motor", nome: "SAT: consistência, refutação e contagem", teste: "test_consequencia_por_refutacao", esperado: "Consistência com núcleo mínimo, consequência por refutação e contagem de padrões." },
+  { grupo: "Motor", nome: "Tseitin: FNC equivalente à tabela-verdade", teste: "test_tseitin_equivale_a_tabela_verdade_e_preserva_modelos", esperado: "Em 120 fórmulas sorteadas, os modelos da CNF de Tseitin (projetados nos átomos) são exatamente os da fórmula, sem repetição." },
   { grupo: "Motor", nome: "SAT × SLD (conferência cruzada)", teste: "test_sat_igual_ao_sld", esperado: "Os minutos possíveis no local do crime coincidem nos dois caminhos." }
 ];
 
@@ -151,19 +147,20 @@ GE.MODULOS = [
     resultado: "Testes de unificação, occurs-check, laços, negação por falha e aritmética em tests/test_unificacao.py e tests/test_sld.py. Resultados na tabela do módulo M6."
   },
   {
-    id: "M4", titulo: "Camada SAT e DPLL", resumo: "Grounding, FNC, DIMACS e DPLL próprio.",
-    arquivos: "motor/sat.py (e js/motor/sat.js)",
-    topicos: ["Grounding", "Variáveis proposicionais", "FNC", "DIMACS", "DPLL", "Propagação unitária", "Retrocesso", "Consistência", "Consequência lógica", "Contagem de modelos"],
+    id: "M4", titulo: "Camada SAT e DPLL", resumo: "Grounding, FNC (com Tseitin), DIMACS e DPLL próprio.",
+    arquivos: "motor/sat.py, motor/tseitin.py (e js/motor/sat.js, tseitin.js)",
+    topicos: ["Grounding", "Variáveis proposicionais", "FNC", "Tseitin", "DIMACS", "DPLL", "Propagação unitária", "Retrocesso", "Consistência", "Consequência lógica", "Contagem de modelos"],
     objetivo: "Usar o SAT para três perguntas: a entrada é consistente? Esta conclusão é consequência, por refutação? Quantos padrões de presença existem?",
     fundamentacao: [
       "Grounding instancia as regras para o domínio finito da entrada e gera variáveis proposicionais x(pessoa, sala, minuto).",
       "Consequência por refutação: se as premissas somadas à negação da conclusão forem insatisfatíveis, a conclusão é consequência das premissas.",
+      "Tseitin converte uma fórmula qualquer em FNC sem explosão: cada subfórmula vira uma variável auxiliar definida por equivalência. A pergunta livre do Laboratório (e --pergunta sat-formula na linha de comando) usa isso: a fórmula é lida, convertida, somada à CNF da pessoa e resolvida pelo DPLL.",
       "A contagem é projetada: conta quantos padrões distintos de presença em uma sala existem entre os modelos, com um teto para não explodir."
     ],
     implementacao: "Codificação em CNF, exportação DIMACS e DPLL com propagação unitária por contadores, trilha de atribuições e desfazer, tudo escrito pela dupla. Nenhum resolvedor pronto é usado. Quando os registros se contradizem, um núcleo mínimo (por eliminação) mostra quais itens entram em conflito.",
     exemplo: "\"Existe um trajeto de cada pessoa que respeite todos os registros?\" é uma pergunta de consistência sobre variáveis x(pessoa, sala, minuto).",
     demo: "sat",
-    resultado: "Consistência, refutação, contagem e DIMACS funcionando; conferidos contra o caminho SLD em casos próprios e aleatórios (tests/test_sat.py, test_casos.py, test_fuzz.py)."
+    resultado: "Consistência, refutação, contagem e DIMACS funcionando; conferidos contra o caminho SLD em casos próprios e aleatórios (tests/test_sat.py, test_casos.py, test_fuzz.py). Tseitin é conferido contra a tabela-verdade, inclusive na contagem de modelos (tests/test_tseitin.py)."
   },
   {
     id: "M5", titulo: "Interface e explicação", resumo: "Linha de comando, perguntas, respostas e provas legíveis.",
@@ -173,7 +170,7 @@ GE.MODULOS = [
     fundamentacao: [
       "A linha de comando recebe o arquivo do caso e a pergunta, e imprime a resposta, as regras usadas, as substituições e o motivo de uma resposta não ser única.",
       "O jogo não calcula nada: ele pergunta ao motor e mostra a prova que volta.",
-      "Os modos Aprendiz e Técnico mostram o mesmo resultado em dois níveis de explicação."
+      "O painel explica cada resultado em um só texto, com o código e a prova logo abaixo."
     ],
     implementacao: "main.py (CLI em Python, com formatos texto e JSON) e a ponte do site: o adaptador chama o motor em JavaScript, que roda no navegador.",
     exemplo: "Clicar em Barros no café vira uma consulta ao motor, e a resposta volta para o painel.",

@@ -35,8 +35,8 @@
   var selPerg, btnExec, resultado, arquivoCaso = "casos/oficial.json";
   var PERGUNTAS = [["quem", "Quem são os suspeitos finais?"], ["distancias", "Qual a distância entre as salas?"], ["hall", "Quem poderia estar no local do crime durante a janela?"],
     ["refutados", "Quais depoimentos são refutados?"], ["consistencia", "A entrada é consistente? (SAT)"], ["modelos", "Quantas histórias possíveis existem? (SAT)"],
-    ["consulta", "Consulta livre em Prolog"], ["dimacs", "Exportar a CNF em DIMACS"], ["decisivos", "Quais depoimentos, se falsos, mudariam o suspeito? (bônus)"]];
-  var CLI = { quem: "quem-levou", distancias: "distancia --de SALA --ate SALA", hall: "onde-pode --pessoa PESSOA", refutados: "refutados", consistencia: "sat", modelos: "sat-contar --pessoa PESSOA", consulta: 'consulta --objetivo "suspeito(P)"', dimacs: "dimacs --pessoa PESSOA --saida arquivo.cnf", decisivos: "depoimentos-decisivos" };
+    ["consulta", "Consulta livre em Prolog"], ["formula", "Testar uma fórmula livre (Tseitin → FNC → DPLL)"], ["dimacs", "Exportar a CNF em DIMACS"], ["decisivos", "Quais depoimentos, se falsos, mudariam o suspeito? (bônus)"]];
+  var CLI = { quem: "quem-levou", distancias: "distancia --de SALA --ate SALA", hall: "onde-pode --pessoa PESSOA", refutados: "refutados", consistencia: "sat", modelos: "sat-contar --pessoa PESSOA", consulta: 'consulta --objetivo "suspeito(P)"', dimacs: "dimacs --pessoa PESSOA --saida arquivo.cnf", formula: 'sat-formula --pessoa guarda --formula "x(galeria,20) -> x(hall,22)"', decisivos: "depoimentos-decisivos" };
   var selo = function (t) { return el("span", { class: "selo real", text: t }); };
   function faixas(v) { return v.length ? v.map(function (x) { return x[0] + "–" + x[1]; }).join(", ") : "nenhum minuto"; }
 
@@ -48,7 +48,7 @@
       w.appendChild(el("p", { class: "nota-origem", text: "Conferência pelo caminho SAT: " + (sat.length ? sat.join(", ") : "nenhum suspeito") + (sat.join() === a.suspeitos.join() ? " (os dois caminhos concordam)." : " (os dois caminhos DIVERGEM; veja o aviso nas regras do projeto).") }));
       a.suspeitos.forEach(function (n) {
         var pr = c.prova("suspeito(" + c.atomo(n) + ")");
-        if (pr.provado) { var d = el("details", { class: "bloco" }, el("summary", { style: { cursor: "pointer", fontWeight: "800", color: "var(--vinho)" }, text: "Prova de que " + n + " é suspeito (" + pr.inferencias + " inferências)" })); d.appendChild(GE.arvoreProva(pr.arvore, GE.estado.modo)); w.appendChild(d); }
+        if (pr.provado) { var d = el("details", { class: "bloco" }, el("summary", { style: { cursor: "pointer", fontWeight: "800", color: "var(--vinho)" }, text: "Prova de que " + n + " é suspeito (" + pr.inferencias + " inferências)" })); d.appendChild(GE.arvoreProva(pr.arvore)); w.appendChild(d); }
       });
       return w;
     },
@@ -71,7 +71,7 @@
       ref.forEach(function (r) {
         var pr = c.prova("refutado(" + c.atomo(r[0]) + ", " + c.atomo(r[1]) + ", " + r[2] + ", " + r[3] + ")");
         var det = el("details", { class: "bloco", open: ref.length === 1 }, el("summary", { style: { cursor: "pointer", fontWeight: "800" }, text: r[0] + " disse " + r[1] + " dos minutos " + r[2] + " a " + r[3] }));
-        if (pr.provado) det.appendChild(GE.arvoreProva(pr.arvore, GE.estado.modo)); w.appendChild(det);
+        if (pr.provado) det.appendChild(GE.arvoreProva(pr.arvore)); w.appendChild(det);
       });
       var so = [];
       d.depoimentos.forEach(function (x) {
@@ -101,6 +101,29 @@
       setTimeout(roda, 0);
       return el("div", { style: { display: "grid", gap: "8px" } }, el("p", { class: "nota-origem", text: "Predicados disponíveis: pessoa, sala, corredor, local_crime, janela, registro, depoimento, distancia, pode_estar, pode_na_janela, refutado, liberado, registro_impossivel, suspeito. Nomes com acento viram minúsculas sem acento (Café → cafe)." }),
         el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } }, ent, el("button", { class: "botao", type: "button", text: "Consultar", onclick: roda })), saida);
+    },
+    formula: function (c) {
+      var pessoas = GE.M.pessoasDo(c.dados), saida = el("div");
+      var sel = el("select", { "aria-label": "Pessoa" }, pessoas.map(function (p) { return el("option", { value: p, text: p }); }));
+      var ent = el("input", { type: "text", value: "x(galeria,20) -> x(hall,22)", "aria-label": "Fórmula", spellcheck: "false", style: { flex: "1 1 240px", minWidth: "0" } });
+      var dep = el("input", { type: "checkbox", id: "lab-f-dep" });
+      var NOME = { necessaria: "necessária: vale em todo modelo", impossivel: "impossível: não vale em nenhum modelo", possivel: "possível, mas não necessária", inconsistente: "os registros da pessoa já são inconsistentes" };
+      function roda() {
+        GE.limpar(saida);
+        try {
+          var r = GE.M.SAT.formula(c.dados, sel.value, ent.value, dep.checked);
+          saida.appendChild(GE.tabelaPapel(["Item", "Valor"], [
+            ["Fórmula lida", r.formula], ["Resposta", NOME[r.resposta] || r.resposta], ["Prova", r.refutacao || "—"],
+            ["Tseitin", r.auxiliares + " variável(is) auxiliar(es), " + r.clausulas_tseitin + " cláusula(s)"],
+            ["FNC por distribuição", r.clausulas_ingenuas + " cláusula(s), sem variáveis novas"],
+            ["CNF total", r.variaveis + " variáveis"]]));
+        } catch (e) { saida.appendChild(el("p", { class: "erro-msg", text: GE.msgErro(e) })); }
+      }
+      ent.addEventListener("keydown", function (e) { if (e.key === "Enter") roda(); });
+      setTimeout(roda, 0);
+      return el("div", { style: { display: "grid", gap: "8px" } },
+        el("p", { class: "nota-origem", text: "Escreva uma fórmula nos átomos x(sala,minuto), com ! (não), & (e), | (ou), -> (implica) e <-> (equivale). O motor a converte para FNC pela transformação de Tseitin, soma à CNF da pessoa e usa o DPLL para dizer se ela é necessária, impossível ou possível." }),
+        el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } }, el("label", null, "Pessoa ", sel), ent, el("label", null, dep, " com depoimento"), el("button", { class: "botao", type: "button", text: "Testar", onclick: roda })), saida);
     },
     dimacs: function (c) {
       var pessoas = GE.M.pessoasDo(c.dados), ta = el("textarea", { readonly: "", rows: "12", "aria-label": "DIMACS", style: { width: "100%", fontFamily: "monospace", fontSize: ".8rem" } });

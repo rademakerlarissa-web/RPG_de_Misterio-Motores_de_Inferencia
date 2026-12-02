@@ -103,3 +103,26 @@ com o unificador S2/galeria, T/20 no nó da regra.
 Campo opcional `"avistamentos": [[objeto, sala, minuto, fonte]]` no JSON. Vira o fato `avistamento/4`.
 Regra `saiu_sozinha(O, S, T)`: o objeto foi visto no local do crime, dentro da janela, e nenhuma pessoa tem registro nessa sala no mesmo minuto (negação por falha em `acompanhada/2`).
 No caso oficial: `["estrela", "hall", 24, "câmera"]`. A regra **não altera quem é suspeito**; só explica como o objeto saiu. Se um registro de pessoa for acrescentado no mesmo minuto e sala, a conclusão cai.
+
+## Fórmulas livres e a transformação de Tseitin
+As restrições do SAT (uma sala por minuto, tempo de deslocamento, registros) já nascem como cláusulas. Para perguntas sobre **fórmulas
+quaisquer** nos átomos `x(sala,minuto)` (por exemplo `x(galeria,20) -> x(hall,22)`), o motor usa a transformação de Tseitin
+(`motor/tseitin.py`, `js/motor/tseitin.js`).
+
+Distribuir ∨ sobre ∧ pode gerar 2ⁿ cláusulas: `(a₁∧b₁) ∨ … ∨ (a₈∧b₈)` daria 256. Em vez disso, cada subfórmula ganha uma variável
+auxiliar `g` e escrevemos só a definição `g ↔ op(filhos)`:
+
+| subfórmula | cláusulas de `g` |
+|---|---|
+| `g ↔ (a ∧ b)` | `(¬g ∨ a) (¬g ∨ b) (g ∨ ¬a ∨ ¬b)` |
+| `g ↔ (a ∨ b)` | `(¬g ∨ a ∨ b) (g ∨ ¬a) (g ∨ ¬b)` |
+| `g ↔ (a → b)` | `(¬g ∨ ¬a ∨ b) (g ∨ a) (g ∨ ¬b)` |
+| `g ↔ (a ↔ b)` | `(¬g ∨ ¬a ∨ b) (¬g ∨ a ∨ ¬b) (g ∨ a ∨ b) (g ∨ ¬a ∨ ¬b)` |
+
+Por fim afirma-se a raiz com a cláusula unitária `(g_raiz)`. O resultado é **equisatisfatível** com a fórmula, tem tamanho linear e, como
+cada `g` é definida por equivalência (não só por implicação), cada modelo da fórmula corresponde a exatamente um da CNF.
+O teste `tests/test_tseitin.py` confere isso contra a tabela-verdade em 120 fórmulas aleatórias.
+
+Pergunta respondida por refutação: com `B` = estrutura + registros (+ depoimentos), a fórmula `F` é **necessária** se `B ∧ ¬F` é UNSAT,
+**impossível** se `B ∧ F` é UNSAT e **possível** nos demais casos. Na linha de comando:
+`python main.py --entrada casos/oficial.json --pergunta sat-formula --pessoa guarda --formula "x(galeria,20) -> x(hall,22)"`.

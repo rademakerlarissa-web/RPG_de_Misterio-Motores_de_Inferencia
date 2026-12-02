@@ -1,12 +1,11 @@
 # O Mistério da Gata Estrela — Trabalho Final: Motores de Inferência
 
-Trabalho final de **Lógica para Computação** 
+Trabalho final de **Lógica para Computação** (IFC São Bento do Sul),
 **Contexto 2: a linha do tempo do museu — quem levou a Estrela?**
 
 Professora: **Wilcilene Maria Kowal**
 
-Estudantes: **Larissa Gabriel** e **Isabel  Schifler**.
-
+Estudantes: **Larissa Gabriel** e **Isabel Schifler**.
 Enunciado: https://wilcilene.github.io/estudos/disciplinas/logica-para-computacao/2027/trabalho-final.html
 
 O projeto tem três partes que usam o mesmo motor de inferência: um **motor em Python** (SLD + SAT/DPLL + CLI + testes),
@@ -22,7 +21,7 @@ Você é a **Detetive Moraes**. Dona Helena perdeu a gata Estrela do museu; voc�
 | ![Abertura no escritório](docs/img/02-abertura-no-escritorio.png) **Abertura:** o caso chega ao escritório da detetive. | ![Hall com painel](docs/img/03-hall-pedestal-e-painel.png) **Hall principal:** o pedestal vazio e, ao lado, o painel "Lógica em Ação". |
 | ![Livro de registros](docs/img/04-pista-livro-de-registros.png) **Pista:** o livro de registros vira fatos do motor. | ![Câmera da galeria](docs/img/05-camera-da-galeria.png) **Câmera da galeria:** mais um registro (com `fonte`). |
 | ![Planta do museu](docs/img/06-planta-do-museu.png) **Planta:** salas e tempos de deslocamento usados na modelagem. | ![Conversa com o Tião](docs/img/07-conversa-com-tiao.png) **Conversa com o Tião:** depoimentos são hipóteses, não fatos. |
-| ![Câmera escondida do hall](docs/img/08-camera-escondida-do-hall.png) **Câmera escondida do hall:** vira um `avistamento/4` no motor. | ![Painel de conclusão](docs/img/09-painel-conclusao-tecnico.png) **Conclusão (modo Técnico):** quem permanece suspeito. |
+| ![Câmera escondida do hall](docs/img/08-camera-escondida-do-hall.png) **Câmera escondida do hall:** vira um `avistamento/4` no motor. | ![Painel de conclusão](docs/img/09-painel-conclusao.png) **Conclusão:** quem permanece suspeito. |
 | ![Prova SLD](docs/img/10-painel-prova-sld.png) **Prova SLD:** árvore de inferência gerada pelo meta-interpretador. | ![A Estrela volta](docs/img/11-volta-da-estrela.png) **A Estrela volta:** final narrativo (cenário animado). |
 
 ![Caso encerrado](docs/img/12-caso-encerrado.png)
@@ -49,6 +48,7 @@ python main.py --entrada casos/oficial.json --pergunta quem-levou
 python main.py --entrada casos/oficial.json --pergunta prova --objetivo "refutado(guarda, S, De, Ate)"
 python main.py --entrada casos/oficial.json --pergunta sat
 python main.py --entrada casos/oficial.json --pergunta dimacs --pessoa guarda --saida guarda.cnf
+python main.py --entrada casos/oficial.json --pergunta sat-formula --pessoa guarda --formula "x(galeria,20) -> x(hall,22)"   # Tseitin
 python main.py --help                       # todas as perguntas (distancia, onde-pode, refutados, consulta, depoimentos-decisivos, ...)
 # 3) os testes
 python -m pytest tests
@@ -58,7 +58,7 @@ Só biblioteca padrão do Python 3 (o pytest é a única dependência, e só par
 ## Organização
 | Pasta | O que tem |
 |---|---|
-| `motor/` | **motor canônico em Python**: `termos.py` (unificação), `sld.py` (SLD, meta-interpretador), `base.py` (regras + fatos do JSON), `sat.py` (CNF, DPLL, DIMACS), `consultas.py`, `referencia.py` (oráculo independente) |
+| `motor/` | **motor canônico em Python**: `termos.py` (unificação), `sld.py` (SLD, meta-interpretador), `base.py` (regras + fatos do JSON), `sat.py` (CNF, DPLL, DIMACS), `tseitin.py` (fórmula → FNC), `consultas.py`, `referencia.py` (oráculo independente) |
 | `main.py` | linha de comando |
 | `casos/` | 12 casos de entrada em JSON (oficial, do enunciado "sem registro do guarda" e 10 próprios) |
 | `prolog/` | regras e casos em Prolog, gerados de `motor/base.py` (`tools/gerar_prolog.py`) |
@@ -78,7 +78,7 @@ Só biblioteca padrão do Python 3 (o pytest é a única dependência, e só par
 - Registros são fatos confiáveis; depoimentos são hipóteses. `refutado/4`: um registro da mesma pessoa em outra sala dentro do intervalo.
 - `liberado/1`: depoimento não refutado que cobre a janela inteira em sala diferente da do crime. `suspeito/1`: registros coerentes, não liberado e com tempo de estar no local do crime na janela.
 - Registros que não cabem no mapa (`registro_impossivel/5`) marcam a pessoa como **inconsistente**: é dado a conferir, não acusação.
-- SAT: variáveis `x(pessoa, sala, minuto)` + sala fictícia `transito`; sem Tseitin (as restrições já são cláusulas). Consistência com núcleo mínimo, consequência por refutação, contagem projetada (com teto) e DIMACS.
+- SAT: variáveis `x(pessoa, sala, minuto)` + sala fictícia `transito`; as restrições do museu já nascem como cláusulas, e fórmulas livres entram por **Tseitin** (`motor/tseitin.py`, pergunta `sat-formula`). Consistência com núcleo mínimo, consequência por refutação, contagem projetada (com teto) e DIMACS.
 - O SLD corta objetivos que são variantes de um ancestral: garante término, mas sem tabulação pode perder respostas de regras recursivas à esquerda (as regras do museu não dependem disso).
 
 - **Câmeras:** as câmeras entram como `fonte` dos registros e como `avistamento/4`; as regras `acompanhada/2` e `saiu_sozinha/3` usam isso e **não alteram a lista de suspeitos**.

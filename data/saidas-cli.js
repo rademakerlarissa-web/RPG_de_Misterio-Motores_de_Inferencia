@@ -1,5 +1,5 @@
 window.GE_CLI = {
- "quando": "18/11/2026 12:37",
+ "quando": "30/11/2026 13:49",
  "python": "3.13.18",
  "saidas": [
   {
@@ -45,6 +45,11 @@ window.GE_CLI = {
   {
    "comando": "python main.py --entrada casos/oficial.json --pergunta depoimentos-decisivos",
    "saida": "Suspeito(s) atual(is): guarda.\nMenor conjunto de depoimentos que, se falsos, muda o resultado: 1 depoimento(s).\n  - se for falso: faxineiro diz 'reserva' de 10 a 35  =>  suspeito(s): faxineiro, guarda\n  - se for falso: visitante diz 'cafe' de 8 a 40  =>  suspeito(s): guarda, visitante",
+   "codigo": 0
+  },
+  {
+   "comando": "python main.py --entrada casos/oficial.json --pergunta sat-formula --pessoa guarda --formula \"x(galeria,20) -> x(hall,22)\"",
+   "saida": "fórmula: (x(galeria,20) -> x(hall,22))\nTseitin: 1 variável(is) auxiliar(es) e 3 cláusula(s) para a fórmula (a FNC por distribuição, sem variáveis novas, teria 1 cláusula(s))\nguarda: possivel",
    "codigo": 0
   }
  ]

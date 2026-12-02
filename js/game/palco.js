@@ -19,7 +19,7 @@
     cafe: { nome: "Café do Museu", atores: [{ p: "barros", x: .15, pe: .95, h: .56, dir: "frente", nome: "Seu Barros", conv: "barros" }, { p: "luiza", x: .80, pe: .95, h: .52, dir: "esquerda", nome: "Luiza", conv: "luiza" }],
       pontos: [{ id: "comanda", x: .34, y: .64, rotulo: "Comanda do café", icone: "livro" }] },
     mapa: { nome: "Planta do museu", atores: [], pontos: [],
-      pinos: [{ cena: "hall", x: .27, y: .27, rotulo: "Hall" }, { cena: "galeria", x: .72, y: .24, rotulo: "Galeria" }, { cena: "cafe", x: .27, y: .70, rotulo: "Café" }, { cena: "reserva", x: .72, y: .70, rotulo: "Reserva técnica" }] },
+      pinos: [{ cena: "hall", x: .27, y: .27, rotulo: "Hall" }, { cena: "galeria", x: .72, y: .24, rotulo: "Galeria" }, { cena: "cafe", x: .27, y: .70, rotulo: "Café" }, { cena: "reserva", x: .72, y: .70, rotulo: "Reserva técnica" }, { cena: "escritorio", x: .50, y: .91, rotulo: "Escritório" }] },
     reserva: { nome: "Reserva técnica", atores: [{ p: "iris", x: .20, pe: .97, h: .5, dir: "frente", nome: "Dra. Íris", conv: "iris" }, { p: "tiao", x: .70, pe: .97, h: .5, dir: "frente", nome: "Tião", conv: "tiao" }],
       pontos: [{ id: "mesa", x: .47, y: .50, rotulo: "Mesa da curadora", icone: "lupa" }, { id: "caixote", x: .90, y: .70, rotulo: "Planilha de limpeza", icone: "livro" }] }
   };
@@ -28,14 +28,14 @@
 
   /* pontos de interação: texto, retrato do Moraes, dados que vão ao diário e evento do painel */
   var PONTOS = {
-    livro: { ret: "pensando", texto: "Entre os papéis há uma cópia do livro de registros do museu. Uma linha chama a atenção: guarda, café, 21h05.", evento: "registro",
+    livro: { ret: "pensando", texto: "Entre os papéis há uma cópia do livro de registros do museu. {nome}, veja esta linha: guarda, café, 21h05.", evento: "registro",
       diario: { pistas: ["Livro de registros do museu"], registros: [["guarda", "cafe", 5]] } },
-    pedestal: { ret: "pensando", texto: "O pedestal da Estrela está vazio. Ela sumiu entre 21h14 e 21h30. Quem estava perto do hall nessa janela?", evento: "presenca",
+    pedestal: { ret: "pensando", texto: "O pedestal da Estrela está vazio. Ela sumiu entre 21h14 e 21h30. Quem estava perto do hall nessa janela, {nome}?", evento: "presenca",
       diario: { pistas: ["Pedestal vazio (sumiço entre 21h14 e 21h30)"] } },
     cameraHall: { ret: "surpreso", obj: "camera", evento: "avistamento",
       texto: "A câmera estava escondida num canto do teto, atrás de um vaso. A gravação marca 21h24 e mostra a Estrela saindo por uma janela aberta, sem pressa nenhuma. Não aparece ninguém na imagem.",
       diario: { pistas: ["Câmera escondida do hall"] } },
-    camera: { ret: "surpreso", obj: "camera", evento: null,
+    camera: { ret: "surpreso", obj: "camera", evento: "registro",
       texto: function () { return temDep("guarda") ? "A câmera registrou o guarda Barros nesta galeria às 21h20, e a Dra. Íris às 21h13. " : "A câmera registrou o guarda Barros nesta galeria às 21h20, e a Dra. Íris às 21h13. Vale perguntar a ele onde estava."; },
       diario: { pistas: ["Câmera da galeria"], registros: [["guarda", "galeria", 20], ["curadora", "galeria", 13]] } },
     comanda: { ret: "pensando", texto: "A comanda do café marca a Luiza às 21h25 e às 21h40, e o guarda Barros às 21h40.", evento: "registro",
@@ -50,19 +50,19 @@
   var CONVERSAS = {
     barros: { quem: "barros", ret: "serio", abertura: "Detetive. Pode perguntar.", opcoes: [
       { t: "Onde o senhor estava?", ret: "cruzado", fala: "Fiquei aqui no café das 21h05 às 21h40. Não saí nem por um minuto.", dep: ["guarda", "cafe", 5, 40], evento: "depoimento" },
-      { t: "O senhor viu a Estrela?", ret: "nervoso", fala: "Não vi. Se tivesse visto, já teria avisado a Dona Helena." }] },
+      { t: "O senhor viu a Estrela?", ret: "nervoso", fala: "Não vi. Se tivesse visto, já teria avisado a Dona Helena.", fora: { quem: "guarda", resumo: "diz que não viu a Estrela e que teria avisado a Dona Helena." } }] },
     luiza: { quem: "luiza", ret: "surpresa", abertura: "Ai! Detetive, o senhor me assustou. Pode perguntar. Se for sobre o chocolate quente, eu confesso.", opcoes: [
       { t: "Onde você estava?", ret: "sorrindo", fala: "Entrei pelo hall às 21h00 e depois fiquei por aqui, tomando um chocolate quente, das 21h08 às 21h40. O chocolate estava ótimo. A noite, nem tanto.", dep: ["visitante", "cafe", 8, 40], evento: "depoimento" },
-      { t: "Notou algo estranho?", ret: "pensativa", fala: "Só aquela cadeira caída. Ninguém levantou, e eu não quis mexer. Num museu, a gente nunca sabe se é obra de arte." }] },
+      { t: "Notou algo estranho?", ret: "pensativa", fala: "Só aquela cadeira caída. Ninguém levantou, e eu não quis mexer. Num museu, a gente nunca sabe se é obra de arte.", fora: { quem: "visitante", resumo: "notou só uma cadeira caída no café." } }] },
     iris: { quem: "iris", ret: "surpresa", abertura: "Detetive Moraes! Que situação terrível. Em que posso ajudar?", opcoes: [
       { t: "Onde a senhora estava?", ret: "ideia", fala: "Estava na reserva técnica, catalogando peças, das 21h20 às 21h31.", dep: ["curadora", "reserva", 20, 31], evento: "depoimento" },
-      { t: "Quem mais estava por aqui?", ret: "sorrindo", fala: "O Tião estava cuidando da limpeza da reserva, até onde sei. Ele canta enquanto limpa, dá para saber de longe." }] },
+      { t: "Quem mais estava por aqui?", ret: "sorrindo", fala: "O Tião estava cuidando da limpeza da reserva, até onde sei. Ele canta enquanto limpa, dá para saber de longe.", fora: { quem: "curadora", resumo: "diz que o Tião estava limpando a reserva.", liga: ["registro(faxineiro, reserva, 10).", "registro(faxineiro, reserva, 35)."] } }] },
     tiao: { quem: "tiao", ret: "sorrindo", abertura: "Boa noite, seu detetive. Pode falar. Só cuidado com o chão, que acabei de passar pano.", opcoes: [
       { t: "Onde você estava?", ret: "pensando", fala: "Limpando a reserva técnica, das 21h10 às 21h35. Na reserva, a poeira volta mais rápido do que eu limpo.", dep: ["faxineiro", "reserva", 10, 35], evento: "depoimento" },
-      { t: "Viu algo fora do lugar?", ret: "calma", fala: "Nada fora do lugar, seu detetive. Se tivesse, eu já tinha arrumado, é meu defeito. E se a Estrela passou por aqui, foi de pantufa, porque eu não ouvi nada. Nossa, se nem a câmera secreta do hall viu alguma coisa, eu muito menos, haha!", camera: true }] },
+      { t: "Viu algo fora do lugar?", ret: "sorrindo", fala: "Nada fora do lugar, seu detetive. Se tivesse, eu já tinha arrumado, é meu defeito. E se a Estrela passou por aqui, foi de pantufa, porque eu não ouvi nada. Nossa, se nem a câmera secreta do hall viu alguma coisa, eu muito menos, haha!", camera: true, fora: { quem: "faxineiro", resumo: "diz que não viu nada fora do lugar e comenta que nem a câmera escondida do hall viu alguma coisa." } }] },
     helena: { quem: "helena", ret: "aflita", abertura: "Detetive, o senhor encontrou alguma coisa?", opcoes: [
       { t: "Quando a Luiza entrou no museu?", ret: "triste", fala: "Pelo hall, às 21h00. Está no livro de entrada. Ela cumprimentou até a estátua da entrada, o que foi simpático.", reg: [["visitante", "hall", 0]], pista: "Livro de entrada do hall", evento: "registro" },
-      { t: "Quem tem acesso à reserva técnica?", ret: "aflita", fala: "Só a equipe: a Dra. Íris e o Tião." }] }
+      { t: "Quem tem acesso à reserva técnica?", ret: "aflita", fala: "Só a equipe: a Dra. Íris e o Tião.", fora: { quem: "helena", resumo: "diz que só a Dra. Íris e o Tião têm acesso à reserva técnica." } }] }
   };
 
   /* ---------- diário: dados reunidos durante o jogo ---------- */
@@ -74,6 +74,10 @@
     });
     GE.salvar();
   }
+
+  /* ---------- o jogador é o ajudante do Detetive Moraes ---------- */
+  function nomeJ() { return (GE.estado.jogador || "").trim() || "Ajudante"; }
+  function T(s) { return typeof s === "string" ? s.replace(/\{nome\}/g, nomeJ()) : s; }
 
   /* ---------- diálogo ---------- */
   var fundoGif = null;
@@ -87,7 +91,8 @@
       var f = falas[i];
       if (!f) { fechaDialogo(); if (aoFim) aoFim(); return; }
       var antigo = dlg; dlg = el("div", { class: "dialogo", role: "group", "aria-label": "Diálogo" });
-      var ret = f.quem ? GE.retrato(f.quem, f.ret) : null;
+      var ehJogador = f.quem === "jogador";
+      var ret = f.quem && !ehJogador ? GE.retrato(f.quem, f.ret) : null;
       if (ret) dlg.appendChild(el("img", { class: "dialogo-retrato", src: ret, alt: "" }));
       var ob = f.obj ? GE.objeto(f.obj) : null;
       if (ob) dlg.appendChild(el("img", { class: "dialogo-objeto", src: ob.arquivo, alt: ob.nome }));
@@ -95,12 +100,12 @@
         fundoGif = el("img", { class: "fundo-gif", src: f.gif, alt: "A Estrela volta ao hall e é abraçada por Dona Helena" });
         palco.insertBefore(fundoGif, palco.firstChild.nextSibling); palco.classList.add("com-gif");
       }
-      var nome = f.quem ? GE.pers(f.quem).nome : "Narração";
+      var nome = ehJogador ? nomeJ() : f.quem ? GE.pers(f.quem).nome : "Narração";
       var cx = el("div", { class: "dialogo-caixa" }, el("div", { class: "dialogo-nome", text: nome }),
-        el("p", { class: "dialogo-texto " + (f.narra ? "narra" : "fala"), text: f.texto, "aria-live": "polite" }));
+        el("p", { class: "dialogo-texto " + (f.narra ? "narra" : "fala"), text: T(f.texto), "aria-live": "polite" }));
       if (f.escolhas) {
         cx.appendChild(el("div", { class: "escolhas" }, f.escolhas.map(function (c) {
-          return el("button", { type: "button", disabled: !!c.feito, text: c.t, onclick: function () { c.acao(); } });
+          return el("button", { type: "button", disabled: !!c.feito, text: T(c.t), onclick: function () { c.acao(); } });
         })));
       } else {
         cx.appendChild(el("button", { class: "dialogo-prox", type: "button", text: i === falas.length - 1 ? "Fechar" : "Continuar", onclick: function () { i++; passo(); } }));
@@ -126,14 +131,14 @@
       ] }]);
     }
     function aceitar() {
-      falar([{ quem: "moraes", ret: "serio", texto: "Conte comigo, Dona Helena. Vou ao museu agora." }], function () {
+      falar([{ quem: "moraes", ret: "serio", texto: "Conte comigo, Dona Helena. {nome} e eu vamos ao museu agora." }], function () {
         estado.missao = "Investigue o desaparecimento de Estrela.";
         irPara("hall");
       });
     }
     falar([
       { quem: "helena", ret: "chorando", texto: "Detetive Moraes? Graças a Deus! Preciso da sua ajuda! A Estrela desapareceu! Já procurei por todo lado!" },
-      { quem: "moraes", ret: "serio", texto: "Acalme-se. Quando foi a última vez que alguém a viu?" }
+      { quem: "moraes", ret: "serio", texto: "Acalme-se, Dona Helena. Este é {nome}, que me ajuda nas investigações. Quando foi a última vez que alguém viu a Estrela?" }
     ], ronda);
   }
 
@@ -142,10 +147,13 @@
     if (mundo) [].forEach.call(mundo.querySelectorAll(".ator[data-conv]"), function (n) { n.classList.toggle("feito", feito(n.dataset.conv)); });
     GE.limpar(hud);
     function btn(id, rotulo, icone) {
-      return el("button", { class: "hud-btn", type: "button", "aria-current": String(estado.cena === id), onclick: function () { if (camadaIntro) { camadaIntro.remove(); camadaIntro = null; } irPara(id); } }, GE.icone(icone), rotulo);
+      var ok = id !== "mapa" && concluida(id);
+      return el("button", { class: "hud-btn", type: "button", "aria-current": String(estado.cena === id), "aria-label": rotulo + (ok ? " (concluído)" : ""), onclick: function () { if (camadaIntro) { camadaIntro.remove(); camadaIntro = null; } irPara(id); } },
+        GE.icone(icone), rotulo, ok ? el("span", { class: "selo-ok", text: "✓", "aria-hidden": "true" }) : null);
     }
     hud.appendChild(el("div", { class: "hud-botoes", role: "group", "aria-label": "Ir para" }, btn("escritorio", "Escritório", "livro"), btn("mapa", "Planta", "mapa")));
-    hud.appendChild(el("div", { class: "placa cena" }, el("b", { text: estado.cena ? GE.CENAS[estado.cena].nome : "" }), el("small", { text: progresso() })));
+    hud.appendChild(el("div", { class: "placa cena" }, el("b", { text: estado.cena ? GE.CENAS[estado.cena].nome : "" }), el("small", { text: progresso() }),
+      estado.cena && concluida(estado.cena) ? el("span", { class: "concluido-tag", text: "✓ Concluído" }) : null));
   }
 
   function irPara(id) {
@@ -172,7 +180,9 @@
       mundo.appendChild(b);
     });
     (c.pinos || []).forEach(function (p) {
-      mundo.appendChild(el("button", { class: "pino", type: "button", style: { left: p.x * 100 + "%", top: p.y * 100 + "%" }, onclick: function () { irPara(p.cena); } }, GE.icone("pin"), p.rotulo));
+      var ok = concluida(p.cena);
+      mundo.appendChild(el("button", { class: "pino" + (ok ? " concluido" : ""), type: "button", "aria-label": p.rotulo + (ok ? " (concluído)" : ""), style: { left: p.x * 100 + "%", top: p.y * 100 + "%" }, onclick: function () { irPara(p.cena); } },
+        GE.icone("pin"), p.rotulo, ok ? el("span", { class: "selo-ok", text: "✓", "aria-hidden": "true" }) : null));
     });
     palco.insertBefore(mundo, palco.firstChild);
     desenharHud();
@@ -184,13 +194,19 @@
   function temReg(pes, sala, min) { return GE.estado.diario.registros.some(function (r) { return r[0] === pes && r[1] === sala && r[2] === min; }); }
   function visivel(p) { return !p.requer || !!GE.estado.feitos[p.requer]; }
   function feito(id) { return !!GE.estado.feitos[id]; }
-  function dispara(ev) { if (ev && GE.estado.historico.indexOf(ev) < 0) GE.disparar(ev); }
+  /* com `ctx` (o fato que o jogador acabou de achar) o painel reage mesmo que o conceito já tenha aparecido antes */
+  function dispara(ev, ctx) { if (ev && (ctx || GE.estado.historico.indexOf(ev) < 0)) GE.disparar(ev, ctx); }
+  function ctxPonto(d) { return d.diario && d.diario.registros ? { tipo: "registro", regs: d.diario.registros, pista: d.diario.pistas && d.diario.pistas[0] } : null; }
+  function ctxFora(o) { return o.fora ? { tipo: "fora", quem: o.fora.quem, resumo: o.fora.resumo, liga: o.fora.liga } : null; }
+  function ctxConversa(o) { return o.dep ? { tipo: "depoimento", dep: o.dep } : o.reg ? { tipo: "registro", regs: o.reg, pista: o.pista } : null; }
   function interacoesDe(cena) {
     var c = GE.CENAS[cena], v = [];
     c.pontos.filter(visivel).forEach(function (p) { v.push(p.id); });
     c.atores.forEach(function (a) { if (a.conv && a.conv !== "moraes") v.push(a.conv); });
     return v;
   }
+  /* um lugar está concluído quando tudo o que há nele (pistas e conversas visíveis) já foi feito */
+  function concluida(cena) { return interacoesDe(cena).length > 0 && !pendentes(cena).length; }
   function pendentes(cena) { return interacoesDe(cena).filter(function (i) { return !feito(i); }); }
   function totalInter() { return ROTA.reduce(function (n, c) { return n + interacoesDe(c).length; }, 0); }
   function progresso() { return "Depoimentos " + GE.estado.diario.depoimentos.length + "/4 · Registros " + GE.estado.diario.registros.length + "/11"; }
@@ -210,20 +226,61 @@
     desenharHud();
     if (pendentes(estado.cena).length || estado.cena === "mapa") return;
     var prox = proximaSala();
-    if (prox) { falar([{ quem: "moraes", ret: "pensando", texto: "Por aqui já vi o que dava. Hora de ir para: " + GE.CENAS[prox].nome + ".", narra: true }], function () { irPara(prox); }); }
-    else if (!estado.fim) { estado.fim = true; encerramento(); }
+    if (!prox) { if (!estado.fim) { estado.fim = true; encerramento(); } return; }
+    if (feito("concl:" + estado.cena)) return;   // o aviso aparece uma vez por lugar
+    GE.estado.feitos["concl:" + estado.cena] = true; GE.salvar();
+    falar([{ quem: "moraes", ret: "pensando", texto: "Por aqui já vi o que dava, {nome}. Este lugar está concluído. Escolha na planta para onde vamos agora.", narra: true }], function () { irPara("mapa"); });
   }
 
-  /* final: tudo foi investigado -> o guarda confessa a janela, a Estrela volta. A explicação da gata é história, não dedução. */
+  /* final: tudo foi investigado -> 1) o jogador diz o que acha que aconteceu e o Moraes responde,
+     2) os dois vão falar com o guarda, 3) voltam ao hall e a Estrela reaparece. A explicação da gata é história, não dedução. */
+  var PALPITES = [
+    { t: "O Seu Barros mentiu sobre onde estava e foi ele quem abriu a janela.", fala: "O Seu Barros disse que não saiu do café, mas a câmera o pegou na galeria. Acho que ele abriu a janela.",
+      moraes: "É a hipótese mais bem apoiada: o depoimento dele foi refutado pela câmera da galeria, e ele é o único suspeito que sobra. O ponto fraco é a janela. Nenhum registro mostra quem a abriu, e suspeito não é o mesmo que culpado." },
+    { t: "Alguém levou a Estrela de propósito.", fala: "Acho que alguém levou a Estrela de propósito.",
+      moraes: function () { return "Pode ser, mas nada nos registros mostra isso. " + (feito("cameraHall") ? "A câmera do hall mostra a Estrela saindo sozinha por uma janela, sem ninguém por perto." : "Não temos nenhum registro de alguém carregando a Estrela.") + " O que os dados sustentam é menos dramático."; } },
+    { t: "Foi a Luiza ou o Tião.", fala: "Será que não foi a Luiza ou o Tião?",
+      moraes: "Os depoimentos dos dois cobrem a janela inteira e nenhum registro os contradiz, então a lógica os libera, aceitando o que disseram. Isso depende de acreditar neles, mas não temos nada contra: sem prova, ninguém é acusado." },
+    { t: "A Estrela saiu sozinha e ninguém a levou.", fala: "Acho que a Estrela saiu sozinha e ninguém a levou.",
+      moraes: function () { return "Combina com o que vimos, {nome}. " + (feito("cameraHall") ? "A câmera do hall reforça isso. " : "") + "Falta explicar a janela aberta e por que o guarda mentiu sobre onde estava. É isso que vamos perguntar a ele."; } }
+  ];
   function encerramento() {
+    dispara("conclusao");
+    falar([{ quem: "moraes", ret: "pensando", texto: "{nome}, antes de falarmos com o Seu Barros, quero ouvir você. Depois de tudo o que vimos, o que acha que aconteceu?",
+      escolhas: PALPITES.map(function (o, i) {
+        return { t: o.t, acao: function () {
+          GE.estado.palpite = i; GE.salvar();
+          falar([{ quem: "jogador", texto: o.fala },
+            { quem: "moraes", ret: "pensando", texto: typeof o.moraes === "function" ? o.moraes() : o.moraes },
+            { quem: "moraes", ret: "serio", texto: "Vamos tirar isso a limpo. O Seu Barros ainda está no café." }], conversaComGuarda);
+        } };
+      }) }]);
+  }
+  function conversaComGuarda() {
+    irPara("cafe");
+    function contaTudo() {
+      falar([
+        { quem: "barros", ret: "nervoso", texto: "Fui à galeria por um instante e abri uma janela para arejar. Fiquei com vergonha de contar que deixei o posto." },
+        { quem: "moraes", ret: "pensando", texto: "Obrigado por contar, Seu Barros. Vamos ao hall: a Dona Helena precisa ouvir isso." }
+      ], voltaAoHall);
+    }
+    falar([
+      { quem: null, texto: "Moraes e {nome} encontram o Seu Barros no café.", narra: true },
+      { quem: "moraes", ret: "serio", texto: "Seu Barros, a câmera o registrou na galeria às 21h20. O senhor disse que não saiu do café." },
+      { quem: "barros", ret: "nervoso", texto: "Detetive... eu errei.", escolhas: [
+        { t: "Por que o senhor mentiu?", acao: function () { falar([{ quem: "jogador", texto: "Por que o senhor mentiu?" }, { quem: "barros", ret: "nervoso", texto: "Não foi por mal, detetive. Achei que ninguém precisava saber." }], contaTudo); } },
+        { t: "Conte tudo com calma, Seu Barros.", acao: function () { falar([{ quem: "jogador", texto: "Conte tudo com calma, Seu Barros." }, { quem: "barros", ret: "serio", texto: "Obrigado. Então, vou contar como foi." }], contaTudo); } }
+      ] }
+    ]);
+  }
+  function voltaAoHall() {
     irPara("hall");
     falar([
-      { quem: "moraes", ret: "serio", texto: "Seu Barros, a câmera o registrou na galeria às 21h20. O senhor disse que não saiu do café." },
-      { quem: "barros", ret: "nervoso", texto: "Eu errei, detetive. Fui à galeria por um instante e abri uma janela para arejar. Fiquei com vergonha de contar." },
       { quem: "moraes", ret: "pensando", texto: feito("cameraHall") ? "Uma janela aberta e uma gata curiosa. A câmera do hall mostra a Estrela saindo por ela, sem pressa nenhuma. Isso explica o sumiço." : "Uma janela aberta e uma gata curiosa. Isso explica o sumiço." },
+      { quem: null, texto: "A Luiza, que não resistiu à curiosidade, veio atrás do grupo.", narra: true },
       { quem: "luiza", ret: "surpresa", texto: "Olhem! Ali, no peitoril!" },
       { quem: null, texto: "A Estrela voltou do seu passeio, olhou para todos como quem diz \"o que foi?\" e saltou direto para os braços de Dona Helena.", narra: true, gif: "assets/img/estrela-volta.gif" }
-    ], function () { dispara("conclusao"); abrirFinal(); });
+    ], abrirFinal);
   }
   function abrirFinal() {
     var d = document.getElementById("final"), f1 = GE.final("helena-estrela"), f2 = GE.final("moraes-joinha");
@@ -240,14 +297,14 @@
     GE.estado.feitos[id] = true; btn.classList.add("feito");
     if (novo) guardaDiario(d.diario);
     var falas = [{ quem: "moraes", ret: d.ret, texto: typeof d.texto === "function" ? d.texto() : d.texto, narra: true, obj: d.obj }];
-    if (novo) { dispara(d.evento); falas = falas.concat(checaContradicao()); }
+    if (novo) { dispara(d.evento, ctxPonto(d)); falas = falas.concat(checaContradicao()); }
     GE.salvar();
     falar(falas, seguir);
   }
 
   function resumoMoraes() {
     var d = GE.estado.diario, prox = proximaSala(), falas = [];
-    var t = "Até agora: " + d.depoimentos.length + " de 4 depoimentos e " + d.registros.length + " de 11 registros.";
+    var t = "Até agora, {nome}: " + d.depoimentos.length + " de 4 depoimentos e " + d.registros.length + " de 11 registros.";
     t += prox ? " Ainda tem coisa por ver em: " + GE.CENAS[prox].nome + "." : (pendentes(estado.cena).length ? " Ainda tem coisa por ver aqui mesmo." : " Já vi tudo o que dava.");
     falas.push({ quem: "moraes", ret: "pensando", texto: t });
     falar(falas);
@@ -262,18 +319,20 @@
       }).concat([{ t: "Encerrar a conversa", acao: function () { fechaDialogo(); seguir(); } }]) }]);
     }
     function pergunta(o, i) {
+      var jaPerguntou = !!GE.estado.feitos[id + ":" + i];
       GE.estado.feitos[id + ":" + i] = true;
       var novo = false;
       if (o.dep && !temDep(o.dep[0])) { guardaDiario({ depoimentos: [o.dep] }); novo = true; }
       if (o.reg) { guardaDiario({ registros: o.reg, pistas: o.pista ? [o.pista] : [] }); novo = true; }
       if (o.dep || o.reg) GE.estado.feitos[id] = true;   // a conversa "rendeu" quando traz um dado novo
-      if (novo) dispara(o.evento);
+      if (novo) dispara(o.evento, ctxConversa(o));
+      else if (o.fora && !jaPerguntou) dispara("foramodelo", ctxFora(o));
       GE.salvar();
       var falas = [{ quem: c.quem, ret: o.ret, texto: o.fala }];
       if (novo) falas = falas.concat(checaContradicao());
       if (o.camera) {
-        GE.estado.feitos["camera-hall"] = true; GE.salvar();
-        falas.push({ quem: "moraes", ret: "surpreso", texto: "Espere. Tem uma câmera no hall? Ninguém me contou isso. Vamos lá investigar agora mesmo!" });
+        GE.estado.feitos["camera-hall"] = true; delete GE.estado.feitos["concl:hall"]; GE.salvar();
+        falas.push({ quem: "moraes", ret: "surpreso", texto: "Espere, {nome}. Tem uma câmera no hall? Ninguém me contou isso. Vamos lá investigar agora mesmo!" });
         return falar(falas, function () { irPara("hall"); });
       }
       falar(falas, function () { desenharHud(); if (c.opcoes.every(function (x, j) { return GE.estado.feitos[id + ":" + j]; })) seguir(); else menu("Mais alguma pergunta?"); });
@@ -351,10 +410,14 @@
       palco = el("div", { class: "palco", role: "region", "aria-label": "Cena do jogo", tabindex: "-1" });
       hud = el("div", { class: "hud" });
       palco.appendChild(hud);
+      var campoNome = el("input", { type: "text", id: "nome-jogador", maxlength: "20", autocomplete: "off", placeholder: "Seu nome", value: GE.estado.jogador || "", "aria-describedby": "nome-dica",
+        onkeydown: function (e) { if (e.key === "Enter") comecaComNome(); } });
+      function comecaComNome() { GE.estado.jogador = (campoNome.value || "").trim().slice(0, 20); GE.salvar(); capitulo1(); }
       camadaIntro = el("div", { class: "palco-camada" }, el("div", { class: "cartao-cap" },
         el("h3", { text: "Capítulo 1: o chamado" }),
-        el("p", { text: "Dona Helena, diretora do museu, liga para o Detetive Moraes: a gata Estrela sumiu." }),
-        el("button", { class: "botao", type: "button", id: "btn-comecar", text: "Começar investigação", onclick: capitulo1 }),
+        el("p", { text: "Dona Helena, diretora do museu, liga para o Detetive Moraes: a gata Estrela sumiu. Você será o ajudante do detetive nesta investigação." }),
+        el("div", { class: "campo-nome" }, el("label", { for: "nome-jogador", text: "Como você gostaria de ser chamado?" }), campoNome, el("small", { id: "nome-dica", text: "Se deixar em branco, você será o Ajudante." })),
+        el("button", { class: "botao", type: "button", id: "btn-comecar", text: "Começar investigação", onclick: comecaComNome }),
         el("p", { class: "nota", text: "Use os botões Escritório e Planta, no alto da cena, para visitar as salas, e converse com as pessoas na ordem que quiser." })));
       palco.appendChild(camadaIntro);
       var moldura = el("div", { class: "moldura" }, palco);
@@ -371,7 +434,7 @@
       alvo.appendChild(moldura); alvo.appendChild(bancada);
       irPara("escritorio");
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dlg) fechaDialogo(); });
-      GE.bus.on("reiniciar", function () { GE.estado.feitos = {}; estado.fim = false; GE.estado.diario = { pistas: [], depoimentos: [], registros: [] }; GE.salvar(); irPara(estado.cena); });
+      GE.bus.on("reiniciar", function () { GE.estado.feitos = {}; estado.fim = false; GE.estado.diario = { pistas: [], depoimentos: [], registros: [] }; delete GE.estado.palpite; GE.salvar(); irPara(estado.cena); });
     },
     comecar: function () { if (camadaIntro && !estado.iniciou) capitulo1(); }
   };

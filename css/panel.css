@@ -13,9 +13,6 @@
 .painel-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 16px 20px 12px; border-bottom: 1.5px solid var(--linha-papel); }
 .painel-cab h3 { color: var(--tinta); font-size: 1.65rem; }
 .painel-cab .sub { font-size: .86rem; color: var(--tinta-suave); font-weight: 700; line-height: 1.25; }
-.modo { display: inline-flex; background: #E3CFA6; border-radius: 999px; padding: 3px; border: 1.5px solid var(--linha-papel); }
-.modo button { border: 0; background: transparent; padding: 6px 16px; border-radius: 999px; font-weight: 800; color: var(--tinta-suave); min-height: 38px; }
-.modo button[aria-checked="true"] { background: var(--vinho); color: var(--creme); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
 .painel-corpo { flex: 1; min-height: 0; overflow: auto; padding: 14px 20px 20px; display: grid; gap: 12px; align-content: start; scrollbar-width: thin; scrollbar-color: var(--marrom) transparent; }
 
 .bloco { background: rgba(255, 249, 235, .6); border: 1.5px solid var(--linha-papel); border-radius: 12px; padding: 11px 14px 13px; }

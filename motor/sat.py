@@ -7,9 +7,12 @@ que representa estar nos corredores). Restrições (cláusulas):
   3. tempo de deslocamento                    (¬x(s,t) ∨ ¬x(s',t')) se 0 < t'-t < dist(s,s')
   4. cada registro é uma cláusula unitária    (x(p,s,t))
   5. (opcional) depoimento: x(p,s,t) para todo t em [de, até]
+Fórmulas livres sobre esses átomos entram por Tseitin (motor/tseitin.py): ver `formula`.
 """
 import itertools
+import re
 from .base import atomo_seguro
+from .tseitin import ler_formula, mostrar, atomos, tseitin, tamanho_ingenuo
 
 TRANSITO = "transito"
 
@@ -359,3 +362,55 @@ def depoimento_refutado_sat(caso, pessoa, sala, de, ate):
         if not cod.solver(resto).resolver_e_desfazer()[0]:
             nuc.remove(nome)
     return {"refutado": True, "nucleo": nuc}
+
+
+# ----------------------------------------------------------------- fórmulas livres (Tseitin)
+def _atomo_para_var(cod, nome):
+    m = re.fullmatch(r"x\((\w+),(-?\d+)\)", nome)
+    if not m:
+        raise ValueError(f"átomo inválido: {nome!r}. Use x(sala,minuto), por exemplo x(hall,20).")
+    s, t = m.group(1), int(m.group(2))
+    if s not in cod.locais:
+        raise ValueError(f"sala desconhecida: {s!r} (salas: {', '.join(cod.locais)})")
+    if not cod.tmin <= t <= cod.tmax:
+        raise ValueError(f"minuto {t} fora do intervalo modelado ({cod.tmin} a {cod.tmax})")
+    return cod.x(s, t)
+
+
+def formula(caso, pessoa, texto, com_depoimento=False):
+    """Pergunta sobre uma fórmula proposicional qualquer F nos átomos x(sala,minuto) de uma pessoa.
+    F é convertida para FNC por Tseitin. 'necessaria' = F vale em todo modelo (refutação: base ∧ ¬F é UNSAT);
+    'impossivel' = base ∧ F é UNSAT; 'possivel' = os dois são satisfatíveis; 'inconsistente' = a base já é UNSAT."""
+    f = ler_formula(texto)
+    cod = Codificacao(caso, pessoa)
+    itens = dict(cod.itens)
+    if com_depoimento:
+        for p, s, de, ate in caso["depoimentos"]:
+            if p == pessoa:
+                itens[f"depoimento: {s} dos minutos {de} a {ate}"] = cod.depoimento(s, de, ate)
+    base = cod.clausulas(itens)
+    primeira = len(cod.idx) + 1
+    cl_f, n_aux, raiz = tseitin(f, lambda nome: _atomo_para_var(cod, nome), primeira)
+    nvars = len(cod.idx) + n_aux
+    res = {"formula": mostrar(f), "atomos": atomos(f), "auxiliares": n_aux, "clausulas_tseitin": len(cl_f),
+           "clausulas_ingenuas": tamanho_ingenuo(f), "variaveis": nvars}
+
+    def sat(extra):
+        sv = Solver(nvars, base + cl_f + [list(c) for c in extra])
+        ok, modelo = sv.resolver_e_desfazer()
+        return bool(ok), modelo
+
+    if not sat([])[0]:
+        res["resposta"] = "inconsistente"
+        return res
+    pode, modelo = sat([[raiz]])
+    nega, _ = sat([[-raiz]])
+    if not pode:
+        res["resposta"] = "impossivel"; res["refutacao"] = "base ∧ F é insatisfatível"
+    elif not nega:
+        res["resposta"] = "necessaria"; res["refutacao"] = "base ∧ ¬F é insatisfatível (refutação)"
+    else:
+        res["resposta"] = "possivel"
+    if pode:
+        res["trajetoria"] = _trajetoria(cod, modelo)
+    return res

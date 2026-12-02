@@ -6,6 +6,7 @@ Exemplos:
   python main.py --entrada casos/oficial.json --pergunta consulta --objetivo "suspeito(P)"
   python main.py --entrada casos/oficial.json --pergunta prova --objetivo "refutado(guarda, S, De, Ate)"
   python main.py --entrada casos/oficial.json --pergunta sat --formato json
+  python main.py --entrada casos/oficial.json --pergunta sat-formula --pessoa guarda --formula "x(galeria,20) -> x(hall,22)"
   python main.py --entrada casos/oficial.json --pergunta dimacs --pessoa guarda --saida guarda.cnf
 """
 import argparse
@@ -16,7 +17,7 @@ from motor.base import CasoInvalido, programa_texto
 from motor import sat as SAT
 
 PERGUNTAS = ["quem-levou", "distancia", "onde-pode", "refutados", "impossiveis", "liberados", "consulta", "prova",
-             "sat", "sat-consequencia", "sat-contar", "dimacs", "depoimentos-decisivos", "programa"]
+             "sat", "sat-consequencia", "sat-contar", "sat-formula", "dimacs", "depoimentos-decisivos", "programa"]
 
 
 def arvore_txt(n, nivel=0):
@@ -85,6 +86,16 @@ def executar(c, a):
         j = c.dados["janela"]
         r = SAT.contar_padroes(c.dados, a.pessoa, c.dados["local_do_crime"], j[0], j[1], 2000)
         return r, f"padrões distintos de presença de {a.pessoa} no local do crime: {'≥ ' if r['truncado'] else ''}{r['total']}"
+    if P == "sat-formula":
+        try:
+            r = SAT.formula(c.dados, a.pessoa, a.formula, a.com_depoimento)
+        except ValueError as e:
+            raise SystemExit(f"erro: {e}")
+        linhas = [f"fórmula: {r['formula']}",
+                  f"Tseitin: {r['auxiliares']} variável(is) auxiliar(es) e {r['clausulas_tseitin']} cláusula(s) para a fórmula "
+                  f"(a FNC por distribuição, sem variáveis novas, teria {r['clausulas_ingenuas']} cláusula(s))",
+                  f"{a.pessoa}: {r['resposta']}" + (f" ({r['refutacao']})" if r.get("refutacao") else "")]
+        return r, "\n".join(linhas)
     if P == "dimacs":
         cod = SAT.Codificacao(c.dados, a.pessoa)
         t = cod.dimacs()
@@ -117,6 +128,7 @@ def main(argv=None):
     ap.add_argument("--pessoa"); ap.add_argument("--sala"); ap.add_argument("--minuto", type=int)
     ap.add_argument("--de"); ap.add_argument("--ate")
     ap.add_argument("--com-depoimento", action="store_true")
+    ap.add_argument("--formula", help="fórmula proposicional nos átomos x(sala,minuto), com ! & | -> <-> (sat-formula)")
     ap.add_argument("--saida", help="arquivo de saída (dimacs)")
     a = ap.parse_args(argv)
     try:
@@ -130,7 +142,7 @@ def main(argv=None):
     except CasoInvalido as e:
         print(f"erro no caso: {e}", file=sys.stderr); return 2
     exigidos = {"distancia": ("de", "ate"), "onde-pode": ("pessoa",), "consulta": ("objetivo",), "prova": ("objetivo",),
-                "sat-consequencia": ("pessoa", "sala", "minuto"), "sat-contar": ("pessoa",), "dimacs": ("pessoa",)}
+                "sat-consequencia": ("pessoa", "sala", "minuto"), "sat-contar": ("pessoa",), "sat-formula": ("pessoa", "formula"), "dimacs": ("pessoa",)}
     faltam = [x for x in exigidos.get(a.pergunta, ()) if getattr(a, x) is None]
     if faltam:
         print("erro: esta pergunta precisa de " + ", ".join("--" + f for f in faltam), file=sys.stderr); return 2
